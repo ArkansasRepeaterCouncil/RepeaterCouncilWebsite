@@ -9,6 +9,9 @@ on:
       - 'master'
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -18,11 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup MSBuild path
-        uses: microsoft/setup-msbuild@v1.0.2
-
       - name: Setup NuGet
-        uses: NuGet/setup-nuget@v1.0.5
+        uses: NuGet/setup-nuget@v2
 
       - name: Restore NuGet packages
         run: nuget restore packages.config -OutputDirectory packages
@@ -41,9 +41,6 @@ jobs:
           $compiler = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe"
           & $compiler -v /localhost_50427 -p "$env:GITHUB_WORKSPACE" -u -f "$env:GITHUB_WORKSPACE\published"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Publish to folder
-        run: msbuild /nologo /verbosity:m /t:Build /t:pipelinePreDeployCopyAllFilesToOneFolder /p:_PackageTempDir="\published\"
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -68,9 +65,9 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_77459F08348646E28CDACD60CB4FEFAF }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_1969F344ADDF491D856FFC5F39CF37E4 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_6D81B2BCD3884451AA42E9A0BB939A04 }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_BB49D369757544258C26EED8AA250246 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_06E3191BB1514A98AA6B0969C9EE106C }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_02C56AE706A343FB98FAD35520F7F204 }}
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
